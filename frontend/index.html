@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Gyanmitra — Your Learning Buddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="brand" onclick="goHome()">
+    <span class="brand-mark">🌟</span>
+    <span class="brand-name">Gyanmitra</span>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-link" onclick="goHome()">Home</button>
+    <button class="nav-link" onclick="showProgress()">My Progress</button>
+    <div class="student-badge" id="studentBadge">
+      <span id="studentPointsHeader">0 ⭐</span>
+    </div>
+  </nav>
+</header>
+
+<main id="app">
+
+  <!-- ============ SCREEN: LANDING / WORLD MAP ============ -->
+  <section id="screen-landing" class="screen">
+    <div class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">A journey, not a race</p>
+        <h1>Every child grows at<br>their <em>own</em> pace.</h1>
+        <p class="hero-sub">Pick a world below. Miko, your voice-guided learning buddy, will
+          walk beside you the whole way — even before you can read.</p>
+        <div class="name-entry">
+          <label for="studentNameInput">What's your name?</label>
+          <input id="studentNameInput" type="text" placeholder="Type your name..." maxlength="24" />
+        </div>
+      </div>
+      <div class="hero-mascot" aria-hidden="true">
+        <div class="mascot-face">🤖</div>
+        <div class="mascot-bubble" id="heroMascotBubble">Hi! I'm Miko. Ready to explore?</div>
+      </div>
+    </div>
+
+    <div class="journey-map" id="journeyMap">
+      <!-- world island cards injected by app.js -->
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: WORLD (topic + difficulty picker) ============ -->
+  <section id="screen-world" class="screen hidden">
+    <button class="back-btn" onclick="goHome()">&larr; All worlds</button>
+    <div class="world-banner" id="worldBanner">
+      <h2 id="worldTitle"></h2>
+      <p id="worldTagline"></p>
+    </div>
+
+    <div class="topic-list" id="topicList"></div>
+
+    <div class="difficulty-picker" id="difficultyPicker">
+      <p class="section-label">Choose your challenge level</p>
+      <div class="stones">
+        <button class="stone stone-easy" data-difficulty="easy" onclick="selectDifficulty('easy')">
+          <span class="stone-icon">🌱</span><span>Easy</span>
+        </button>
+        <button class="stone stone-medium" data-difficulty="medium" onclick="selectDifficulty('medium')">
+          <span class="stone-icon">🌿</span><span>Medium</span>
+        </button>
+        <button class="stone stone-hard" data-difficulty="hard" onclick="selectDifficulty('hard')">
+          <span class="stone-icon">🌳</span><span>Hard</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: QUIZ ============ -->
+  <section id="screen-quiz" class="screen hidden">
+    <div class="quiz-top">
+      <button class="back-btn" onclick="goToWorld()">&larr; Back</button>
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill"></div></div>
+        <span id="quizProgressLabel">Question 1 of 3</span>
+      </div>
+      <div class="quiz-points">⭐ <span id="quizPoints">0</span></div>
+    </div>
+
+    <div class="quiz-card">
+      <button class="read-aloud-btn" id="readAloudBtn" onclick="speakCurrentQuestion()" title="Read this out loud">
+        🔊 Read to me
+      </button>
+      <div class="quiz-visual" id="quizVisual">❓</div>
+      <h3 class="quiz-prompt" id="quizPrompt">Loading...</h3>
+      <div class="quiz-options" id="quizOptions"></div>
+      <p class="quiz-feedback" id="quizFeedback"></p>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: RESULTS ============ -->
+  <section id="screen-results" class="screen hidden">
+    <div class="results-card">
+      <div class="results-mascot">🎉</div>
+      <h2 id="resultsHeadline">Great work!</h2>
+      <p id="resultsSummary"></p>
+      <div class="results-stars" id="resultsStars"></div>
+      <div class="results-actions">
+        <button class="btn btn-primary" onclick="retryDifficulty()">Try again</button>
+        <button class="btn btn-secondary" onclick="goToWorld()">Choose another topic</button>
+        <button class="btn btn-ghost" onclick="goHome()">Back to map</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN: PROGRESS ============ -->
+  <section id="screen-progress" class="screen hidden">
+    <button class="back-btn" onclick="goHome()">&larr; All worlds</button>
+    <h2>My Progress</h2>
+    <p id="progressStudentLine" class="section-label"></p>
+    <div class="progress-total" id="progressTotal"></div>
+    <div class="progress-history" id="progressHistory"></div>
+  </section>
+
+</main>
+
+<!-- ============ FLOATING VOICE CHATBOT ============ -->
+<div id="chatWidget" class="chat-widget">
+  <button id="chatToggle" class="chat-toggle" onclick="toggleChat()" aria-label="Talk to Miko">
+    <span class="chat-toggle-icon">🤖</span>
+  </button>
+
+  <div id="chatPanel" class="chat-panel hidden">
+    <div class="chat-panel-header">
+      <span>🤖 Talk to Miko</span>
+      <button class="chat-close" onclick="toggleChat()">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <button id="micBtn" class="mic-btn" onclick="toggleListening()" title="Tap and speak">🎤</button>
+      <input id="chatTextInput" type="text" placeholder="Or type here..." />
+      <button class="send-btn" onclick="sendChatText()">➤</button>
+    </div>
+    <p class="chat-hint" id="chatHint">Tap the mic and ask Miko anything!</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
